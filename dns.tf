@@ -58,8 +58,9 @@ resource "aws_lb_listener_rule" "ollama_listener_rule" {
 }
 
 resource "aws_lb_listener_rule" "grafana_listener_rule" {
+  count        = length(local.ip_chunks)
   listener_arn = aws_lb_listener.https_listener.arn
-  priority     = 20
+  priority     = 20 + count.index
   action {
     type             = "forward"
     target_group_arn = aws_lb_target_group.grafana_tg.arn
@@ -73,7 +74,7 @@ resource "aws_lb_listener_rule" "grafana_listener_rule" {
 
   condition {
     source_ip {
-      values = [var.my_ip, "${aws_nat_gateway.nat.public_ip}/32"]
+      values = local.ip_chunks[count.index]
     }
   }
 }
@@ -93,9 +94,18 @@ resource "aws_lb_listener_rule" "webui_listener_rule" {
   }
 }
 
+locals {
+  all_allowed_ips = [
+    "164.137.0.142/32", "164.137.0.174/32", "159.254.86.133/32", "159.254.86.165/32", var.my_ip, "${aws_nat_gateway.nat.public_ip}/32"
+  ]
+
+  ip_chunks = chunklist(local.all_allowed_ips, 4)
+}
+
 resource "aws_lb_listener_rule" "prometheus_listener_rule" {
+  count        = length(local.ip_chunks)
   listener_arn = aws_lb_listener.https_listener.arn
-  priority     = 40
+  priority     = 40 + count.index
   action {
     type             = "forward"
     target_group_arn = aws_lb_target_group.prometheus_tg.arn
@@ -109,7 +119,7 @@ resource "aws_lb_listener_rule" "prometheus_listener_rule" {
 
   condition {
     source_ip {
-      values = [var.my_ip, "${aws_nat_gateway.nat.public_ip}/32"]
+      values = local.ip_chunks[count.index]
     }
   }
 }

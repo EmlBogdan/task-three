@@ -8,7 +8,7 @@ resource "aws_ecs_task_definition" "webui_task_definition" {
   container_definitions = jsonencode([
     {
       name  = "webui-container"
-      image = "${data.aws_ecr_repository.ollama-repository.repository_url}:webui-base-image"
+      image = "${data.aws_ecr_repository.ollama-repository.repository_url}:webui"
       environment = [
         {
           name  = "OLLAMA_BASE_URL"
@@ -63,7 +63,7 @@ resource "aws_ecs_task_definition" "ollama_task_definition" {
   container_definitions = jsonencode([
     {
       name      = "ollama-container"
-      image     = "${data.aws_ecr_repository.ollama-repository.repository_url}:ollama-base-image"
+      image     = "${data.aws_ecr_repository.ollama-repository.repository_url}:ollama"
       cpu       = 1024
       memory    = 2048
       essential = true
@@ -99,7 +99,7 @@ resource "aws_ecs_task_definition" "grafana_task_definition" {
   task_role_arn            = aws_iam_role.monitoring_host_role.arn
   container_definitions = jsonencode([{
     name      = "grafana-container"
-    image     = "${data.aws_ecr_repository.ollama-repository.repository_url}:grafana-base-image"
+    image     = "${data.aws_ecr_repository.ollama-repository.repository_url}:grafana"
     cpu       = 1024
     memory    = 2048
     essential = true
@@ -151,7 +151,7 @@ resource "aws_ecs_task_definition" "prometheus_task_definition" {
   }
   container_definitions = jsonencode([{
     name      = "prometheus-container"
-    image     = "${data.aws_ecr_repository.ollama-repository.repository_url}:prometheus-base-image"
+    image     = "${data.aws_ecr_repository.ollama-repository.repository_url}:prometheus"
     cpu       = 1024
     memory    = 2048
     essential = true

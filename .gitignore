@@ -11,3 +11,5 @@ terraform.rc
 *.tfvars.json
 jump_conf.sh
 .terraform.lock.hcl
+dashboards/
+rules/
